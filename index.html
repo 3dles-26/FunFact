@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fun Fact</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        color: #222;
+    }
+
+    #search {
+        width: 100%;
+        max-width: 500px;
+        padding: 10px;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        box-sizing: border-box;
+        margin-bottom: 12px;
+    }
+
+    #sort {
+        padding: 9px;
+        margin-bottom: 20px;
+        border: 1px solid #ccc;
+        background: white;
+        font-size: 14px;
+    }
+
+    details {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        margin-bottom: 10px;
+    }
+
+    summary {
+        color: #1f4ab8;
+        cursor: pointer;
+        font-weight: bold;
+    }
+
+    .content {
+        margin: 8px 0 15px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+
+    #no-result {
+        color: #888;
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+
+<h1>
+    <span id="logoegg">Fun Fact 1.0</span>
+</h1>
+
+<!-- 검색 -->
+<input
+    type="text"
+    id="search"
+    placeholder="정보 검색..."
+    oninput="renderInfo()"
+>
+
+<!-- 정렬 -->
+<select id="sort" onchange="renderInfo()">
+    <option value="default">기본 순서</option>
+    <option value="asc">가나다순</option>
+    <option value="desc">가나다 역순</option>
+</select>
+
+<div id="details-container"></div>
+
+<p id="no-result">검색 결과가 없습니다.</p>
+
+<script>
+
+// ==================================
+// 직접 데이터를 입력하는 부분
+// ==================================
+
+const data = [
+    { // 1
+        title: "돈을 공짜로 얻으려면 어떻게 해야 합니까?",
+        content: "상금을 타거나, 절도를 하거나."
+    },
+    { // 2
+        title: "저는 천재입니까?",
+        content: "아니요."
+    },
+    { // 3
+        title: "전교 1등을 하려면 어떻게 해야 합니까?",
+        content: "전교 1등을 죽이지 말고 공부를 전교 1등보다 더 열심히 하십시오. 어차피 당신은 전교 꼴등이 아닙니까? 당신 학교엔 당신만 남을 것입니다. 물론 그렇다고 밤을 새진 마십시오."
+    },
+    { // 4
+        title: "제목을 클릭하면 왜 이스터에그가 나옵니까?",
+        content: "그걸 왜 눌러보셨습니까?"
+    },
+    { // 5
+        title: "저는 왜 올해도 솔크입니까?",
+        content: "여친이나 남친을 사귀면 솔크에서 해방입니다."
+    },
+    { // 6
+        title: "눈사람을 여름까지 유지하려면 어떻게 해야 합니까?",
+        content: "1초에 약 1.27m씩 지구 반대편으로 미십시오."
+    },
+    { // 7
+        title: "제 폰은 어디갔습니까?",
+        content: "니가 들고 있는 것은 무엇입니까?"
+    },
+    { // 8
+        title: "제 리모컨은 어디갔습니까?",
+        content: "냉장고에 있습니다."
+    },
+    { // 9
+        title: "숙제는 왜 존재합니까?",
+        content: "학생들을 저녁에 고통받게 하기 위해서 존재합니다."
+    },
+    { // 10
+        title: "대머리 부장을 참교육 시키려면 어떻게 해야 합니까?",
+        content: "높은 확률로, 당신 회사에는 대머리 부장이 없습니다."
+    },
+    { // 11
+        title: "군대에 가지 않으려면 어떻게 해야 합니까?",
+        content: "그런 방법은 없습니다."
+    },
+    { // 12
+        title: "솔로천국 커플지옥 행사를 퍼뜨리려면 어떻게 해야 합니까?",
+        content: "예수천국 불신지옥 라켓을 빼앗은 후 솔로천국 커플지옥으로 바꾸십시오."
+    },
+    { // 13
+        title: "시험지를 먹어서 시험을 파기할 수 있습니까?",
+        content: "병원에 간 후 시험을 칩니다."
+    },
+    { // 14
+        title: "제 삶을 2배속으로 바꿀 수 없습니까?",
+        content: "가능하다면 2배 일찍 죽을 것입니다."
+    },
+    { // 15
+        title: "왜 속담에서는 등잔 밑이 어둡다고 합니까?",
+        content: "그렇게 치면 왜 고래 싸움에 새우 등이 터집니까?"
+    },
+    { // 16
+        title: "왜 우산을 가져가면 비가 안 옵니까?",
+        content: "당신의 상태를 감지했습니다."
+    },
+    { // 17
+        title: "왜 우산을 안 가져가면 비가 옵니까?",
+        content: "당신을 다구리까기 위해서입니다."
+    },
+    { // 18
+        title: "공룡은 왜 멸종했습니까?",
+        content: "지구 서버 유료 에디션을 돈 내지 않고 사용하였습니다."
+    },
+    { // 19
+        title: "지구는 무슨 모양입니까?",
+        content: "공룡 모양입니다."
+    },
+    { // 20
+        title: "꿈꾸던 어른이 된 걸까요?",
+        content: "돈꾸던 어른이 되었습니다."
+    },
+    { // 21
+        title: "리만 제타 함수 ζ(s)=0을 만족시키는 모든 자명하지 않은 근의 실수부는 ½입니까?",
+        content: "클로드한테 물어보십시오."
+    },
+    { // 22
+        title: "1926년 8월 27일은 무슨 요일입니까?",
+        content: "금요일입니다."
+    },
+    { // 23
+        title: "스폰지밥은 왜 월요일이 좋다고 합니까?",
+        content: "월요일에는 당신같은 이상한 손님이 안 오기 때문입니다."
+    },
+    { // 24
+        title: "L을 24시간동안 가져갈 수 있습니까?",
+        content: "24시간을 채우기 전에 당신의 체력이 당신에게 L을 가져가를 시전할 것입니다."
+    },
+    { // 25
+        title: "코끼리 아저씨는 코가 손입니까?",
+        content: "일단 코끼리가 손은 없습니다."
+    },
+    { // 26
+        title: "ChatGPT는 뭐든 해줍니까?",
+        content: "숨쉬기는 안 해줍니다."
+    },
+    { // 27
+        title: "어떻게 하면 좋은 생각을 많이 할 수 있습니까?",
+        content: "변기에 앉으십시오."
+    },
+    { // 28
+        title: "왜 동물들은 말을 하지 못합니까?",
+        content: "사람도 동물이라는 점을 잊지 마십시오."
+    },
+    { // 29
+        title: "체스에서 무조건 이기려면 어떻게 해야 합니까?",
+        contnet: "상대 킹 없이 시작하십시오."
+    },
+    { // 30
+        title: "오랜지병은 누구에게 발발합니까?",
+        content: "이건 야인시대물이 아닙니다."
+    },
+    { // 31
+        title: "에어컨을 18도로 키면 남극이 됩니까?",
+        content: "일단 전기세는 남극으로 갑니다."
+    },
+    { // 32
+        title: "왜 크리퍼는 제 집을 터뜨립니까?",
+        content: "당신을 괴롭히기 위해서입니다."
+    },
+    { // 33
+        title: "운동을 하루 30시간 할 수 있습니까?",
+        content: "11억 년 정도 뒤에는 할 수 있습니다.",
+    },
+    { // 34
+        title: "국어는 왜 배웁니까?",
+        content: "우리말을 모르면 어떡합니까."
+    },
+    { // 35
+        title: "수학은 왜 배웁니까?",
+        content: "돈계산을 위해 배웁니다."
+    },
+    { // 36
+        title: "과학은 왜 배웁니까?",
+        content: "지구도넛설을 비판하기 위해 배웁니다."
+    },
+    { // 37
+        title: "영어는 왜 배웁니까?",
+        content: "일단 코딩은 영어입니다."
+    },
+    { // 38
+        title: "역사는 왜 배웁니까?",
+        content: "당신같은 사람이 생기지 않기 위해서입니다."
+    },
+    { // 39
+        title: "이 뇌절은 언제까지 합니까?",
+        content: "이제 끝났나 보죠."
+    },
+    { // 40
+        title: "히터를 40도로 틀면 사막이 됩니까?",
+        content: "사막 말고 한국은 됩니다."
+    },
+    { // 41
+        title: "검색 기능은 왜 고장났습니까?",
+        content: "어... f3을 쓰십시오."
+    }
+];
+
+// ==================================
+// 정보 생성 및 검색, 정렬
+// ==================================
+
+const container = document.getElementById("details-container");
+
+function renderInfo() {
+
+    const keyword = document
+        .getElementById("search")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const sortType = document.getElementById("sort").value;
+
+    // 검색
+    let filtered = data
+        .map((item, index) => ({ ...item, originalIndex: index }))
+        .filter(item =>
+            item.title.toLowerCase().includes(keyword) ||
+            item.content.toLowerCase().includes(keyword)
+        );
+
+    // 정렬
+    if (sortType === "asc") {
+        filtered.sort((a, b) =>
+            a.title.localeCompare(b.title, "ko")
+        );
+    }
+
+    else if (sortType === "desc") {
+        filtered.sort((a, b) =>
+            b.title.localeCompare(a.title, "ko")
+        );
+    }
+
+    else if (sortType === "new") {
+        filtered.reverse();
+    }
+
+    else if (sortType === "old") {
+        filtered.sort((a, b) =>
+            a.originalIndex - b.originalIndex
+        );
+    }
+
+    // 출력
+    container.replaceChildren();
+
+    filtered.forEach(item => {
+
+        const details = document.createElement("details");
+
+        const summary = document.createElement("summary");
+        summary.textContent = item.title;
+
+        const content = document.createElement("p");
+        content.className = "content";
+        content.textContent = item.content;
+
+        details.appendChild(summary);
+        details.appendChild(content);
+
+        container.appendChild(details);
+    });
+
+    document.getElementById("no-result").style.display =
+        filtered.length === 0 ? "block" : "none";
+}
+
+// 최초 실행
+renderInfo();
+
+const textEl = document.getElementById('logoegg');
+
+    textEl.addEventListener('click', () => {
+    alert("어떻게 찾으셨습니까? 곧 올 솔로 크리스마스를 행복하게 보내십시오.");   
+});
+</script>
+
+</body>
+</html>
